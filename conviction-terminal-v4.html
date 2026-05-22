@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conviction Terminal v4 — Onchain Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f8f6;
+    --surface: #ffffff;
+    --surface2: #f2f1ef;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text: #111110;
+    --text-muted: #6b6a67;
+    --text-faint: #a09f9b;
+    --accent: #1a1a18;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --purple-border: #ddd6fe;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--text);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chain-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+
+  .chain-badge.active {
+    background: var(--text);
+    color: white;
+    border-color: var(--text);
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* SEARCH BAR */
+  .search-section {
+    margin-bottom: 2rem;
+  }
+
+  .search-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .search-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    height: 48px;
+    padding: 0 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--text); }
+  .search-input::placeholder { color: var(--text-faint); }
+
+  .search-btn {
+    height: 48px;
+    padding: 0 24px;
+    background: var(--text);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+
+  .search-btn:hover { opacity: 0.85; }
+  .search-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* LOADING */
+  .loading-bar {
+    display: none;
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+
+  .loading-bar.active { display: block; }
+
+  .loading-bar-inner {
+    height: 100%;
+    background: var(--text);
+    border-radius: 2px;
+    animation: loadbar 1.8s ease-in-out infinite;
+    width: 40%;
+  }
+
+  @keyframes loadbar {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(350%); }
+  }
+
+  .loading-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 6px;
+    display: none;
+  }
+
+  .loading-text.active { display: block; }
+
+  /* RESULTS AREA */
+  #results { display: none; }
+  #results.visible { display: block; }
+
+  /* OVERVIEW SCORE */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+  }
+
+  .score-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .score-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .score-green { color: var(--green); }
+  .score-red { color: var(--red); }
+  .score-amber { color: var(--amber); }
+
+  /* SECTIONS */
+  .sections-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .section-full {
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+
+  .card-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+  .badge-gray { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+
+  /* METRIC ROWS */
+  .metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .metric-row:last-child { border-bottom: none; }
+
+  .metric-key {
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .metric-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .metric-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-green { background: var(--green); }
+  .dot-red { background: var(--red); }
+  .dot-amber { background: var(--amber); }
+  .dot-gray { background: var(--text-faint); }
+
+  /* PILL TAGS */
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    background: var(--surface2);
+  }
+
+  /* WARNING BOX */
+  .warning-box {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--amber);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .warning-icon { flex-shrink: 0; font-weight: 700; margin-top: 1px; }
+
+  .danger-box {
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--red);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .success-box {
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--green);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  /* AI SUMMARY */
+  .ai-summary {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .ai-summary-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .ai-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    background: var(--text);
+    color: white;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .ai-summary-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .entry-zones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .entry-zone {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 12px;
+    text-align: center;
+  }
+
+  .entry-zone-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin-bottom: 4px;
+  }
+
+  .entry-zone-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* SCORE BAR */
+  .score-bar-wrap {
+    margin: 8px 0;
+  }
+
+  .score-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .score-bar-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 140px;
+    flex-shrink: 0;
+  }
+
+  .score-bar-track {
+    flex: 1;
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--text);
+    transition: width 1s ease;
+  }
+
+  .ai-summary-text[data-ai-generated="true"] {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    border-left: 2px solid var(--text);
+    padding-left: 14px;
+    margin-left: 2px;
+  }
+
+  /* Score bar fill: color by value */
+  .score-bar-fill-high { background: var(--green) !important; }
+  .score-bar-fill-mid  { background: var(--amber) !important; }
+  .score-bar-fill-low  { background: var(--red) !important; }
+
+  /* WALLET LIST */
+  .wallet-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wallet-row:last-child { border-bottom: none; }
+
+  .wallet-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  .wallet-info { flex: 1; min-width: 0; }
+
+  .wallet-addr {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  .wallet-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .wallet-pnl {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* TOKEN HEADER */
+  .token-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 2rem;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+
+  .token-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    flex-shrink: 0;
+    border: 1px solid var(--border-strong);
+  }
+
+  .token-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+
+  .token-chain-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .token-ca {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+
+  .token-price-right {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .token-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .token-change {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    margin-top: 3px;
+  }
+
+  /* ERROR */
+  .error-state {
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    text-align: center;
+    color: var(--red);
+    font-size: 13px;
+    display: none;
+  }
+
+  .error-state.visible { display: block; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-faint);
+  }
+
+  .empty-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .empty-sub {
+    font-size: 13px;
+    max-width: 380px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .example-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .example-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    cursor: pointer;
+    background: var(--surface);
+    transition: all 0.15s;
+  }
+
+  .example-pill:hover {
+    background: var(--text);
+    color: white;
+    border-color: var(--text);
+  }
+
+  /* ARCHETYPE */
+  .archetype-box {
+    background: var(--purple-bg);
+    border: 1px solid var(--purple-border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+
+  .archetype-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--purple);
+    margin-bottom: 4px;
+  }
+
+  .archetype-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 4px;
+  }
+
+  .archetype-desc {
+    font-size: 12px;
+    color: #553c9a;
+    line-height: 1.5;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sections-grid { grid-template-columns: 1fr; }
+    .overview-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .entry-zones { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .main { padding: 1rem; }
+    .overview-grid { grid-template-columns: 1fr 1fr; }
+    .header { padding: 0 1rem; }
+  }
+
+  /* LINK STYLE */
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .mono { font-family: 'DM Mono', monospace; }
+
+  /* MARKET PHASE */
+  .phase-block {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .phase-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .phase-icon-green  { background: var(--green-bg);  border: 1px solid var(--green-border); }
+  .phase-icon-blue   { background: var(--blue-bg);   border: 1px solid var(--blue-border); }
+  .phase-icon-amber  { background: var(--amber-bg);  border: 1px solid var(--amber-border); }
+  .phase-icon-red    { background: var(--red-bg);    border: 1px solid var(--red-border); }
+  .phase-icon-gray   { background: var(--surface2);  border: 1px solid var(--border); }
+
+  .phase-content { flex: 1; min-width: 0; }
+
+  .phase-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin-bottom: 4px;
+  }
+
+  .phase-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .phase-signal {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .phase-why {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.6;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--border-strong);
+    font-style: italic;
+  }
+
+  /* LP BEHAVIOR SPARKLINE */
+  .lp-sparkline-wrap {
+    margin: 12px 0 4px;
+    padding: 12px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+  }
+
+  .lp-sparkline-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .lp-behavior-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .lp-tag-growing { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .lp-tag-stable  { background: var(--blue-bg);  color: var(--blue);  border: 1px solid var(--blue-border); }
+  .lp-tag-volatile{ background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .lp-tag-draining{ background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-border); }
+
+  .lp-sparkline svg { display: block; width: 100%; height: 48px; }
+
+  /* SUSTAINABILITY BREAKDOWN */
+  .sust-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .sust-bar-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    flex: 1;
+  }
+  .sust-signal-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .sust-ring {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
+  .sust-ring svg { transform: rotate(-90deg); }
+  .sust-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .sust-ring-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    font-weight: 400;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sust-card-inner {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .sust-signals-col { flex: 1; min-width: 0; }
+  .sust-signals-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+  }
+
+  /* WHY NOW */
+  .why-now-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--text);
+  }
+  .why-now-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin-bottom: 5px;
+  }
+  .why-now-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* DEPLOYER INTELLIGENCE */
+  .deployer-intel-wrap {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .deployer-intel-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-faint);
+    margin-bottom: 10px;
+  }
+
+  .deployer-verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .verdict-fresh   { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .verdict-seasoned{ background: var(--blue-bg);  color: var(--blue);  border: 1px solid var(--blue-border); }
+  .verdict-veteran { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .verdict-unknown { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+
+  /* VELOCITY BLOCK */
+  .velocity-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-top: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .velocity-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .velocity-label-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+
+  .velocity-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .velocity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .velocity-row:last-child { border-bottom: none; }
+
+  .velocity-key {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .velocity-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .vel-up   { color: var(--green); }
+  .vel-down { color: var(--red); }
+  .vel-flat { color: var(--text-muted); }
+
+  .velocity-narrative {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.6;
+    font-style: italic;
+    border-left: 3px solid var(--border-strong);
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Conviction Terminal <span style="font-size:11px;font-weight:500;opacity:0.5;margin-left:2px">v4</span>
+  </div>
+  <div class="header-right">
+    <span class="chain-badge active" data-chain="base" onclick="setChain('base')">Base</span>
+    <span class="chain-badge" data-chain="ethereum" onclick="setChain('ethereum')">Ethereum</span>
+    <span class="chain-badge" data-chain="zksync" onclick="setChain('zksync')">zkSync</span>
+  </div>
+</header>
+
+<main class="main">
+  <div class="search-section">
+    <span class="search-label">Contract Address</span>
+    <div class="search-wrap">
+      <input
+        class="search-input"
+        id="ca-input"
+        type="text"
+        placeholder="0x... paste contract address here"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="search-btn" id="analyze-btn" onclick="analyze()">Analyze →</button>
+    </div>
+    <div class="loading-bar" id="loading-bar"><div class="loading-bar-inner"></div></div>
+    <div class="loading-text" id="loading-text">Fetching onchain data...</div>
+  </div>
+
+  <div class="error-state" id="error-state"></div>
+
+  <div id="results">
+    <!-- Token header injected here -->
+    <div id="token-header-wrap"></div>
+
+    <!-- AI Summary -->
+    <div class="ai-summary" id="ai-summary-card">
+      <div class="ai-summary-header">
+        <span class="ai-tag">AI Conviction</span>
+        <span id="ai-archetype-badge"></span>
+      </div>
+      <div class="ai-summary-text" id="ai-summary-text"></div>
+      <div class="entry-zones" id="entry-zones"></div>
+    </div>
+
+    <!-- Market Phase -->
+    <div id="market-phase-section"></div>
+
+    <!-- Overview scores -->
+    <div class="overview-grid" id="overview-grid"></div>
+
+    <!-- 5-layer sections -->
+    <div class="sections-grid" id="sections-grid"></div>
+
+    <!-- Sustainability + Why Now -->
+    <div class="section-full" id="sustainability-section"></div>
+
+    <!-- Smart money full width -->
+    <div class="section-full" id="smart-money-section"></div>
+
+    <!-- Warnings -->
+    <div id="warnings-section"></div>
+  </div>
+
+  <div class="empty-state" id="empty-state">
+    <div class="empty-title">Paste a contract address to begin</div>
+    <div class="empty-sub">Full onchain conviction analysis — contract intelligence, smart money tracking, LP structure, social signals, and AI entry probability.</div>
+    <div class="example-pills">
+      <span class="example-pill" onclick="loadExample('0x4ed4e862860bed51a9570b96d89af5e1b0efefed')">DEGEN (Base)</span>
+      <span class="example-pill" onclick="loadExample('0x532f27101965dd16442e59d40670faf5ebb142e4')">BRETT (Base)</span>
+      <span class="example-pill" onclick="loadExample('0x0d97f261b1e88845184f678e2d1e7a98d9fd38de')">TOSHI (Base)</span>
+    </div>
+  </div>
+</main>
+
+<script>
+let currentChain = 'base';
+let currentData = null;
+
+const CHAIN_CONFIG = {
+  base: {
+    id: 8453,
+    name: 'Base',
+    dexscreener: 'base',
+    geckoTerminal: 'base',
+    blockscout: 'https://base.blockscout.com',
+    goplus: 8453,
+  },
+  ethereum: {
+    id: 1,
+    name: 'Ethereum',
+    dexscreener: 'ethereum',
+    geckoTerminal: 'eth',
+    blockscout: 'https://eth.blockscout.com',
+    goplus: 1,
+  },
+  zksync: {
+    id: 324,
+    name: 'zkSync Era',
+    dexscreener: 'zksync',
+    geckoTerminal: 'zksync',
+    blockscout: 'https://zksync.blockscout.com',
+    goplus: 324,
+  }
+};
+
+function setChain(chain) {
+  currentChain = chain;
+  document.querySelectorAll('.chain-badge').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-chain="${chain}"]`).classList.add('active');
+}
+
+function loadExample(ca) {
+  document.getElementById('ca-input').value = ca;
+  analyze();
+}
+
+function setLoading(active, msg) {
+  const bar = document.getElementById('loading-bar');
+  const txt = document.getElementById('loading-text');
+  const btn = document.getElementById('analyze-btn');
+  if (active) {
+    bar.classList.add('active');
+    txt.classList.add('active');
+    txt.textContent = msg || 'Fetching onchain data...';
+    btn.disabled = true;
+  } else {
+    bar.classList.remove('active');
+    txt.classList.remove('active');
+    btn.disabled = false;
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-state');
+  el.textContent = msg;
+  el.classList.add('visible');
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('empty-state').style.display = 'none';
+}
+
+function hideError() {
+  document.getElementById('error-state').classList.remove('visible');
+}
+
+async function analyze() {
+  const ca = document.getElementById('ca-input').value.trim();
+  if (!ca || ca.length < 10) return;
+
+  hideError();
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'none';
+
+  const chain = CHAIN_CONFIG[currentChain];
+
+  try {
+    setLoading(true, 'Fetching market data from DexScreener...');
+    const dexData = await fetchDexScreener(ca, chain.dexscreener);
+
+    setLoading(true, 'Checking contract security via GoPlus...');
+    const securityData = await fetchGoPlus(ca, chain.goplus);
+
+    setLoading(true, 'Analyzing token data from GeckoTerminal...');
+    const geckoData = await fetchGeckoTerminal(ca, chain.geckoTerminal);
+
+    setLoading(true, 'Fetching DeBank wallet intelligence...');
+    const debankData = await fetchDeBank(ca);
+
+    setLoading(true, 'Analyzing deployer wallet history...');
+    const deployerAddress = securityData?.creator_address || securityData?.owner_address || null;
+    const deployerIntel = await fetchDeployerIntel(deployerAddress);
+
+    setLoading(true, 'Scanning LP behavior over 7 days...');
+    const lpBehavior = await fetchLpBehavior(ca, chain.geckoTerminal);
+
+    setLoading(true, 'Building conviction score...');
+    const conviction = buildConviction(dexData, securityData, geckoData, debankData, ca, deployerIntel, lpBehavior);
+
+    setLoading(true, 'Generating AI conviction narrative...');
+    const aiNarrative = await generateAiNarrative(dexData, securityData, conviction, deployerIntel, lpBehavior);
+
+    setLoading(false);
+    renderResults(ca, dexData, securityData, geckoData, debankData, conviction, deployerIntel, lpBehavior, aiNarrative);
+
+  } catch (e) {
+    setLoading(false);
+    showError('Failed to fetch data: ' + (e.message || 'Unknown error. Try a different CA or chain.'));
+  }
+}
+
+async function generateAiNarrative(dex, sec, conviction, deployerIntel, lpBehavior) {
+  // Build a structured token context for Claude to reason about
+  const token = dex?.baseToken || {};
+  const liquidity = parseFloat(dex?.liquidity?.usd || 0);
+  const volume24h = parseFloat(dex?.volume?.h24 || 0);
+  const priceChange24h = parseFloat(dex?.priceChange?.h24 || 0);
+  const fdv = parseFloat(dex?.fdv || 0);
+  const buys24h = parseInt(dex?.txns?.h24?.buys || 0);
+  const sells24h = parseInt(dex?.txns?.h24?.sells || 0);
+  const buys1h = parseInt(dex?.txns?.h1?.buys || 0);
+  const sells1h = parseInt(dex?.txns?.h1?.sells || 0);
+
+  const context = {
+    token: { name: token.name, symbol: token.symbol },
+    chain: currentChain,
+    convictionScore: conviction.score,
+    riskLevel: conviction.riskLevel,
+    marketPhase: conviction.marketPhase,
+    archetype: conviction.archetype,
+    narrativeStrength: conviction.narrativeStrength,
+    liquidity: Math.round(liquidity),
+    volume24h: Math.round(volume24h),
+    fdv: Math.round(fdv),
+    priceChange24h: priceChange24h.toFixed(2),
+    buys24h, sells24h, buys1h, sells1h,
+    buyPressure: conviction.buyPressure + '%',
+    top10Pct: conviction.top10Pct?.toFixed(1) + '%',
+    creatorPct: conviction.creatorPct?.toFixed(1) + '%',
+    holderCount: conviction.holderCount,
+    pairAge: conviction.pairAge + ' days',
+    contract: {
+      verified: conviction.verified,
+      ownershipRenounced: conviction.ownershipRenounced,
+      lpLocked: conviction.lpLocked,
+      mintable: conviction.mintable,
+      honeypot: conviction.isHoneypot,
+      taxBuy: conviction.taxBuy,
+      taxSell: conviction.taxSell,
+    },
+    deployer: deployerIntel ? {
+      verdict: conviction.deployerVerdict,
+      txCount: deployerIntel.txCount,
+      walletAgeDays: deployerIntel.walletAgeDays,
+      walletBalance: deployerIntel.walletBalance?.toFixed(4) + ' ETH',
+    } : null,
+    lpBehavior: lpBehavior ? {
+      behavior: lpBehavior.behavior,
+      trend7d: lpBehavior.trend?.toFixed(1) + '%',
+      volatility: lpBehavior.stdDev?.toFixed(1),
+    } : null,
+    velocityLabel: conviction.velocityLabel,
+    buyAccelRatio: conviction.buyAccelRatio?.toFixed(2),
+    sustScore: conviction.sustScore,
+    sustLevel: conviction.sustLevel,
+    positives: conviction.positives,
+    flags: conviction.flags,
+    transitionLabel: conviction.transitionLabel?.text || null,
+  };
+
+  const systemPrompt = `You are a sharp, institutional-grade onchain analyst. You write conviction narratives for token analysis — the kind a professional trader would actually read and trust.
+
+Your output style:
+- 3–4 sentences MAX. Dense, precise, zero fluff.
+- Lead with the most important behavioral signal, not the score.
+- Use the proprietary vocabulary: "conviction strengthening", "liquidity stabilizing", "redistribution phase", "behavioral divergence", "accumulation pressure", "extraction pattern", etc.
+- If it's dangerous: be blunt. If it's an opportunity: be specific about WHY and WHAT to watch.
+- Never mention "the data shows" or "analysis indicates" — speak in first-person declarative.
+- No em-dashes. No bullet points. Flowing prose only.
+- Do not mention the conviction score number itself — describe behavior, not metrics.
+- End with one precise action implication (what to do or watch for).`;
+
+  const userPrompt = `Write a conviction narrative for this token based on its behavioral signals:
+
+${JSON.stringify(context, null, 2)}
+
+3–4 sentences. Institutional tone. Lead with the key signal.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }],
+      }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const text = data?.content?.map(b => b.text || '').join('').trim();
+    return text || null;
+  } catch (e) {
+    return null; // graceful degradation: falls back to static summary
+  }
+}
+
+async function fetchDexScreener(ca, chainId) {
+  const url = `https://api.dexscreener.com/latest/dex/tokens/${ca}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('DexScreener fetch failed');
+  const json = await res.json();
+  const pairs = (json.pairs || []).filter(p => p.chainId === chainId);
+  if (!pairs.length) throw new Error('No pairs found on ' + chainId + '. Try a different chain.');
+  pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+  return pairs[0];
+}
+
+async function fetchGoPlus(ca, chainId) {
+  try {
+    const url = `https://api.gopluslabs.io/api/v1/token_security/${chainId}?contract_addresses=${ca}`;
+    const res = await fetch(url);
+    const json = await res.json();
+    return json?.result?.[ca.toLowerCase()] || {};
+  } catch { return {}; }
+}
+
+async function fetchGeckoTerminal(ca, network) {
+  try {
+    const url = `https://api.geckoterminal.com/api/v2/networks/${network}/tokens/${ca}`;
+    const res = await fetch(url);
+    const json = await res.json();
+    return json?.data?.attributes || {};
+  } catch { return {}; }
+}
+
+async function fetchDeployerIntel(deployerAddress) {
+  if (!deployerAddress || deployerAddress === '0x0000000000000000000000000000000000000000') return null;
+  try {
+    const blockscout = CHAIN_CONFIG[currentChain].blockscout;
+    const res = await fetch(`${blockscout}/api/v2/addresses/${deployerAddress}`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const txCount = parseInt(json.transaction_count || json.transactions_count || 0);
+    const firstSeenRaw = json.creation_transaction?.timestamp || null;
+    const walletBalance = parseFloat(json.coin_balance || 0) / 1e18;
+    let walletAgeDays = null;
+    if (firstSeenRaw) {
+      walletAgeDays = Math.floor((Date.now() - new Date(firstSeenRaw).getTime()) / 86400000);
+    }
+    return { address: deployerAddress, txCount, walletAgeDays, walletBalance };
+  } catch { return null; }
+}
+
+async function fetchLpBehavior(ca, network) {
+  try {
+    const poolsRes = await fetch(`https://api.geckoterminal.com/api/v2/networks/${network}/tokens/${ca}/pools?page=1`);
+    if (!poolsRes.ok) return null;
+    const poolsJson = await poolsRes.json();
+    const pools = (poolsJson?.data || []).sort((a, b) =>
+      parseFloat(b.attributes?.reserve_in_usd || 0) - parseFloat(a.attributes?.reserve_in_usd || 0)
+    );
+    if (!pools.length) return null;
+    const poolAddress = pools[0].attributes?.address;
+    if (!poolAddress) return null;
+
+    const ohlcvRes = await fetch(`https://api.geckoterminal.com/api/v2/networks/${network}/pools/${poolAddress}/ohlcv/day?limit=7&currency=usd`);
+    if (!ohlcvRes.ok) return null;
+    const ohlcvJson = await ohlcvRes.json();
+    const candles = (ohlcvJson?.data?.attributes?.ohlcv_list || []).slice().reverse();
+    if (candles.length < 2) return null;
+
+    // [timestamp, open, high, low, close, volume]
+    const closes = candles.map(c => c[4]);
+    const volumes = candles.map(c => c[5]);
+    const first = closes[0], last = closes[closes.length - 1];
+    const trend = first > 0 ? ((last - first) / first) * 100 : 0;
+    const dailyChanges = closes.slice(1).map((v, i) => closes[i] > 0 ? ((v - closes[i]) / closes[i]) * 100 : 0);
+    const avg = dailyChanges.reduce((a, b) => a + b, 0) / dailyChanges.length;
+    const stdDev = Math.sqrt(dailyChanges.reduce((s, v) => s + Math.pow(v - avg, 2), 0) / dailyChanges.length);
+
+    let behavior = 'Stable', behaviorTag = 'lp-tag-stable';
+    if (trend > 10 && stdDev < 20)       { behavior = 'Growing';  behaviorTag = 'lp-tag-growing'; }
+    else if (trend < -15)                { behavior = 'Draining'; behaviorTag = 'lp-tag-draining'; }
+    else if (stdDev > 25)                { behavior = 'Volatile'; behaviorTag = 'lp-tag-volatile'; }
+    else if (trend > 5)                  { behavior = 'Growing';  behaviorTag = 'lp-tag-growing'; }
+
+    return { closes, volumes, trend, stdDev, behavior, behaviorTag, poolAddress };
+  } catch { return null; }
+}
+
+async function fetchDeBank(ca) {
+  try {
+    const url = `https://pro-openapi.debank.com/v1/token?chain_id=${currentChain === 'base' ? 'base' : currentChain === 'zksync' ? 'era' : 'eth'}&id=${ca}`;
+    const res = await fetch(url);
+    if (!res.ok) return {};
+    return await res.json();
+  } catch { return {}; }
+}
+
+function buildConviction(dex, sec, gecko, debank, ca, deployerIntel, lpBehavior) {
+  const flags = [];
+  const positives = [];
+
+  // ─── RAW DATA EXTRACTION ─────────────────────────────────────────────────
+  const isHoneypot = sec.is_honeypot === '1';
+  const mintable = sec.is_mintable === '1';
+  const blacklist = sec.is_blacklisted === '1';
+  const taxBuy = parseFloat(sec.buy_tax || 0);
+  const taxSell = parseFloat(sec.sell_tax || 0);
+  const ownershipRenounced = sec.owner_address === '0x0000000000000000000000000000000000000000' || sec.owner_address === '';
+  const verified = sec.is_open_source === '1';
+  const lpLocked = sec.lp_lock_detail && sec.lp_lock_detail.length > 0;
+  const holderCount = parseInt(sec.holder_count || 0);
+  const top10Pct = parseFloat(sec.top_10_holder_rate || 0) * 100;
+  const creatorPct = parseFloat(sec.creator_percent || 0) * 100;
+
+  const liquidity = parseFloat(dex?.liquidity?.usd || 0);
+  const volume24h = parseFloat(dex?.volume?.h24 || 0);
+  const priceChange24h = parseFloat(dex?.priceChange?.h24 || 0);
+  const pairAge = dex?.pairCreatedAt ? Math.floor((Date.now() - dex.pairCreatedAt) / 86400000) : 0;
+  const fdv = parseFloat(dex?.fdv || 0);
+  const buys24h = parseInt(dex?.txns?.h24?.buys || 0);
+  const sells24h = parseInt(dex?.txns?.h24?.sells || 0);
+
+  // ─── NORMALIZED SCORING ENGINE ───────────────────────────────────────────
+  // Each dimension scored 0–100 independently, then weighted into final score.
+  // This prevents small absolute thresholds from dominating (old bug: $21k vs $2M liq got same delta).
+
+  // DIMENSION 1: Contract Safety (weight 0.25)
+  // Hard disqualifiers applied first — honeypot is a ceiling, not a deduction.
+  let contractScore = 50;
+  if (isHoneypot) {
+    contractScore = 0;
+    flags.push('Honeypot confirmed — sell function disabled. Exit impossible for holders.');
+  } else {
+    if (verified)          { contractScore += 18; positives.push('Contract source verified'); }
+    if (ownershipRenounced){ contractScore += 22; positives.push('Ownership renounced'); }
+    if (lpLocked)          { contractScore += 15; positives.push('LP locked'); }
+    if (!mintable)         { contractScore += 10; positives.push('Fixed supply'); }
+    else                   { contractScore -= 12; flags.push('Supply is mintable — team can inflate tokens at will, diluting all holders.'); }
+    if (blacklist)         { contractScore -= 10; flags.push('Blacklist function present — wallets can be frozen from selling.'); }
+    // Tax scoring: graduated, not binary
+    if (taxBuy > 15)       { contractScore -= 15; flags.push(`Buy tax ${taxBuy.toFixed(1)}% — severe entry penalty.`); }
+    else if (taxBuy > 5)   { contractScore -= 7;  flags.push(`Buy tax ${taxBuy.toFixed(1)}% — entry cost above acceptable threshold.`); }
+    if (taxSell > 15)      { contractScore -= 20; flags.push(`Sell tax ${taxSell.toFixed(1)}% — exits are structurally penalized. This is extraction territory.`); }
+    else if (taxSell > 5)  { contractScore -= 9;  flags.push(`Sell tax ${taxSell.toFixed(1)}% — exits are structurally penalized. Factor into sizing.`); }
+  }
+  contractScore = Math.max(0, Math.min(100, contractScore));
+
+  // DIMENSION 2: Liquidity Health (weight 0.20)
+  // Logarithmic scaling — the difference between $10k and $50k is much larger than $500k vs $1M
+  let liquidityScore = 0;
+  if (liquidity <= 0) {
+    liquidityScore = 0;
+    flags.push('No liquidity detected — token may be unlisted or abandoned.');
+  } else {
+    // log10($10k)=4, log10($100k)=5, log10($1M)=6 → map to 0–100
+    const liqLog = Math.log10(Math.max(liquidity, 1000));
+    liquidityScore = Math.min(100, Math.max(0, (liqLog - 3.7) / 2.5 * 100));
+    // Vol/Liq ratio: healthy is 0.5–3x. Extreme (>10x) = red flag
+    const vlRatio = volume24h / Math.max(liquidity, 1);
+    if (vlRatio > 10) { liquidityScore -= 15; flags.push('Extreme vol/liq ratio (>' + vlRatio.toFixed(0) + 'x) — thin liquidity amplifies volatility.'); }
+    else if (vlRatio > 4) { liquidityScore -= 5; }
+    else if (vlRatio > 0.5 && vlRatio <= 4) { liquidityScore += 8; } // healthy activity
+    if (liquidity < 20000 && !flags.some(f => f.includes('liquidity'))) {
+      flags.push('Low liquidity (<$20k) — large exits will crater price.'); }
+    else if (liquidity > 100000) { positives.push('Strong liquidity (>$100k)'); }
+  }
+  liquidityScore = Math.max(0, Math.min(100, liquidityScore));
+
+  // DIMENSION 3: Holder Quality (weight 0.20)
+  // Distribution + concentration + size — not just top10 binary
+  let holderScore = 50;
+  // Top 10 concentration: graduated curve
+  if (top10Pct < 20)       { holderScore += 25; positives.push('Excellent distribution (<20% top 10)'); }
+  else if (top10Pct < 35)  { holderScore += 15; positives.push('Healthy holder distribution'); }
+  else if (top10Pct < 50)  { holderScore += 0;  }
+  else if (top10Pct < 70)  { holderScore -= 12; flags.push(`Top 10 holders control ${top10Pct.toFixed(1)}% — concentrated exits can crater price.`); }
+  else                     { holderScore -= 25; flags.push(`Top 10 holders control ${top10Pct.toFixed(1)}% — extreme concentration. One wallet = price.`); }
+  // Creator overhang
+  if (creatorPct > 20)     { holderScore -= 20; flags.push(`Creator holds ${creatorPct.toFixed(1)}% — high structural overhang.`); }
+  else if (creatorPct > 10){ holderScore -= 10; flags.push(`Creator holds ${creatorPct.toFixed(1)}% — structural overhang. Any team sell is price-destructive.`); }
+  else if (creatorPct < 3) { holderScore += 8; }
+  // Holder count: logarithmic scale
+  if (holderCount > 5000)  { holderScore += 15; positives.push(`${holderCount.toLocaleString()} holders`); }
+  else if (holderCount > 1000) { holderScore += 10; positives.push(`${holderCount.toLocaleString()} holders`); }
+  else if (holderCount > 300)  { holderScore += 5; }
+  else if (holderCount > 0 && holderCount < 50) { holderScore -= 10; flags.push('Very few holders — distribution hasn\'t begun.'); }
+  holderScore = Math.max(0, Math.min(100, holderScore));
+
+  // DIMENSION 4: Buy Pressure (weight 0.15)
+  // Not just ratio — also volume context
+  const buyPressure = buys24h > 0 && sells24h > 0 ? buys24h / (buys24h + sells24h) : 0.5;
+  let buyPressureScore = buyPressure * 100;
+  // Boost if high volume + high buy ratio (real demand signal)
+  if (buyPressure > 0.65 && volume24h > liquidity * 0.5) { buyPressureScore += 10; positives.push('Strong buy pressure with volume confirmation'); }
+  else if (buyPressure > 0.65) { positives.push('Strong buy pressure'); }
+  else if (buyPressure < 0.35) { flags.push('Sell-heavy activity — exits outnumbering entries.'); }
+  // Very low tx count = unreliable signal, reduce weight by pulling toward 50
+  const totalTx24h = buys24h + sells24h;
+  if (totalTx24h < 20) buyPressureScore = buyPressureScore * 0.5 + 25; // pull toward neutral
+  buyPressureScore = Math.max(0, Math.min(100, buyPressureScore));
+
+  // DIMENSION 5: Age & Survival (weight 0.10)
+  // Time-based trust signal — survived market conditions
+  let ageScore = 30; // default: no data
+  if (pairAge > 180)      { ageScore = 90; positives.push(`Pair survived ${pairAge} days — proven resilience`); }
+  else if (pairAge > 60)  { ageScore = 75; positives.push(`Pair age: ${pairAge} days`); }
+  else if (pairAge > 30)  { ageScore = 62; positives.push(`Pair age: ${pairAge} days`); }
+  else if (pairAge > 14)  { ageScore = 50; }
+  else if (pairAge > 7)   { ageScore = 40; }
+  else if (pairAge > 3)   { ageScore = 32; flags.push('Very new pair (< 7 days) — insufficient behavioral history.'); }
+  else if (pairAge > 0)   { ageScore = 20; flags.push('Brand new pair (<3 days) — sniper and early bot activity likely dominant.'); }
+
+  // DIMENSION 6: LP Behavior (weight 0.10)
+  let lpBehaviorScore = 50;
+  if (lpBehavior) {
+    if (lpBehavior.behavior === 'Growing')       { lpBehaviorScore = 85; positives.push('LP steadily growing (7d)'); }
+    else if (lpBehavior.behavior === 'Stable')   { lpBehaviorScore = 60; positives.push('LP stable over 7 days'); }
+    else if (lpBehavior.behavior === 'Volatile') { lpBehaviorScore = 35; flags.push('LP highly volatile over 7 days — unstable foundation for price discovery.'); }
+    else if (lpBehavior.behavior === 'Draining') { lpBehaviorScore = 10; flags.push('LP draining — liquidity actively being removed. Thin markets accelerate price crashes.'); }
+    // Trend magnitude: steeper growth = higher signal
+    if (lpBehavior.trend > 30 && lpBehavior.behavior === 'Growing') { lpBehaviorScore = Math.min(100, lpBehaviorScore + 10); }
+  }
+
+  // DIMENSION 7: Deployer Intelligence (weight 0.10, bonus/penalty overlay)
+  let deployerScore = 50;
+  let deployerVerdict = 'unknown';
+  let deployerVerdictTag = 'verdict-unknown';
+  if (deployerIntel) {
+    const age = deployerIntel.walletAgeDays;
+    const txs = deployerIntel.txCount;
+    const bal = deployerIntel.walletBalance;
+    if (txs > 1000 || (age && age > 730)) {
+      deployerScore = 95; deployerVerdict = 'Veteran wallet'; deployerVerdictTag = 'verdict-veteran';
+      positives.push(`Veteran deployer (${txs}+ txs)`);
+    } else if (txs > 500 || (age && age > 365)) {
+      deployerScore = 82; deployerVerdict = 'Veteran wallet'; deployerVerdictTag = 'verdict-veteran';
+      positives.push('Veteran deployer wallet');
+    } else if (txs > 100 || (age && age > 180)) {
+      deployerScore = 70; deployerVerdict = 'Seasoned wallet'; deployerVerdictTag = 'verdict-seasoned';
+      positives.push('Experienced deployer');
+    } else if (txs > 50 || (age && age > 90)) {
+      deployerScore = 58; deployerVerdict = 'Seasoned wallet'; deployerVerdictTag = 'verdict-seasoned';
+    } else if (txs > 20 || (age && age > 30)) {
+      deployerScore = 45; deployerVerdict = 'New wallet'; deployerVerdictTag = 'verdict-fresh';
+    } else if (txs < 10 || (age !== null && age < 14)) {
+      deployerScore = 15; deployerVerdict = 'Fresh wallet'; deployerVerdictTag = 'verdict-fresh';
+      flags.push(`Deployer is a fresh wallet (${txs} txs${age !== null ? ', ' + age + 'd old' : ''}) — high probability burner account.`);
+    } else {
+      deployerScore = 35; deployerVerdict = 'New wallet'; deployerVerdictTag = 'verdict-fresh';
+    }
+    // Low balance deployer walking away signal
+    if (bal < 0.01 && deployerScore < 60) { deployerScore -= 10; }
+  }
+  deployerScore = Math.max(0, Math.min(100, deployerScore));
+
+  // ─── WEIGHTED FINAL SCORE ────────────────────────────────────────────────
+  const weights = {
+    contract:   0.25,
+    liquidity:  0.20,
+    holder:     0.20,
+    buyPressure:0.12,
+    age:        0.08,
+    lpBehavior: 0.08,
+    deployer:   0.07,
+  };
+
+  let score = Math.round(
+    contractScore   * weights.contract   +
+    liquidityScore  * weights.liquidity  +
+    holderScore     * weights.holder     +
+    buyPressureScore* weights.buyPressure+
+    ageScore        * weights.age        +
+    lpBehaviorScore * weights.lpBehavior +
+    deployerScore   * weights.deployer
+  );
+
+  // Hard ceiling on catastrophic flags (honeypot, extreme sell tax)
+  if (isHoneypot) score = Math.min(score, 12);
+  if (taxSell > 20) score = Math.min(score, 30);
+  score = Math.max(0, Math.min(100, score));
+
+  let riskLevel = 'High';
+  if (score >= 70) riskLevel = 'Low';
+  else if (score >= 50) riskLevel = 'Medium';
+
+  let narrativeStrength = 'Weak';
+  let archetype = 'Unknown';
+  const name = (dex?.baseToken?.name || '').toLowerCase();
+  const symbol = (dex?.baseToken?.symbol || '').toUpperCase();
+
+  if (verified && ownershipRenounced && lpLocked && liquidity > 50000) {
+    narrativeStrength = 'Strong';
+    archetype = 'Builder-backed launch';
+  } else if (volume24h > liquidity * 5 && pairAge < 7) {
+    narrativeStrength = 'Moderate';
+    archetype = 'Momentum meme';
+  } else if (liquidity > 100000 && top10Pct < 30) {
+    narrativeStrength = 'Moderate';
+    archetype = 'Organic accumulation';
+  } else if (isHoneypot || taxSell > 20) {
+    narrativeStrength = 'None';
+    archetype = 'Likely rug';
+  }
+
+  // --- SUSTAINABILITY SCORE ---
+  // Approximates "can this survive?" from persistent structural signals
+  let sustScore = 50;
+  const sustSignals = [];
+  const sustRisks = [];
+
+  // Contract permanence
+  if (verified)            { sustScore += 8;  sustSignals.push('Contract verified'); }
+  if (ownershipRenounced)  { sustScore += 10; sustSignals.push('Ownership renounced'); }
+  if (lpLocked)            { sustScore += 12; sustSignals.push('LP locked'); }
+  if (!mintable)           { sustScore += 5;  sustSignals.push('Supply fixed'); }
+  else                     { sustScore -= 8;  sustRisks.push('Mintable supply'); }
+
+  // Liquidity persistence proxy
+  if (pairAge > 60)        { sustScore += 10; sustSignals.push('Pair survived 60+ days'); }
+  else if (pairAge > 30)   { sustScore += 6;  sustSignals.push('Pair survived 30+ days'); }
+  else if (pairAge < 7)    { sustScore -= 5;  sustRisks.push('Very new pair'); }
+
+  if (lpBehavior) {
+    if (lpBehavior.behavior === 'Growing')       { sustScore += 10; sustSignals.push('Liquidity growing (7d)'); }
+    else if (lpBehavior.behavior === 'Stable')   { sustScore += 4;  sustSignals.push('Liquidity stable (7d)'); }
+    else if (lpBehavior.behavior === 'Draining') { sustScore -= 14; sustRisks.push('Liquidity draining'); }
+    else if (lpBehavior.behavior === 'Volatile') { sustScore -= 6;  sustRisks.push('Liquidity volatile'); }
+  }
+
+  // Holder retention proxy
+  if (holderCount > 1000)  { sustScore += 6;  sustSignals.push('1000+ holders'); }
+  else if (holderCount > 300) { sustScore += 3; }
+  else if (holderCount < 50)  { sustScore -= 6; sustRisks.push('Very few holders'); }
+
+  if (top10Pct < 25)       { sustScore += 6;  sustSignals.push('Distributed holders'); }
+  else if (top10Pct > 60)  { sustScore -= 8;  sustRisks.push('Concentrated supply'); }
+
+  // Deployer quality
+  if (deployerIntel) {
+    if (deployerIntel.txCount > 500) { sustScore += 6; sustSignals.push('Veteran deployer'); }
+    else if (deployerIntel.txCount < 10 && (!deployerIntel.walletAgeDays || deployerIntel.walletAgeDays < 14)) {
+      sustScore -= 8; sustRisks.push('Burner deployer wallet');
+    }
+  }
+
+  // Danger ceiling
+  if (isHoneypot) { sustScore = Math.min(sustScore, 10); sustRisks.push('Honeypot — unsellable'); }
+  if (taxSell > 20) { sustScore -= 15; sustRisks.push('Extreme sell tax'); }
+
+  sustScore = Math.max(0, Math.min(100, sustScore));
+
+  let sustLevel = sustScore >= 70 ? 'Sustainable' : sustScore >= 50 ? 'Uncertain' : 'At Risk';
+  let sustColor = sustScore >= 70 ? 'score-green' : sustScore >= 50 ? 'score-amber' : 'score-red';
+
+  // --- MARKET PHASE DETECTION ---
+  // Derives behavioral phase from signal combination — not just snapshot
+  let marketPhase = 'Unknown';
+  let phaseColor = 'badge-gray';
+  let phaseSignal = '';
+
+  const volLiqRatio = liquidity > 0 ? volume24h / liquidity : 0;
+  const isFresh = pairAge < 3;
+  const isYoung = pairAge < 14;
+  const isMature = pairAge >= 30;
+  const concentrated = top10Pct > 55;
+  const distributed = top10Pct < 30;
+  const strongBuys = buyPressure > 0.62;
+  const sellHeavy = buyPressure < 0.38;
+  const lpHealthy = liquidity > 80000;
+  const lpThin = liquidity < 20000;
+  const highVol = volLiqRatio > 4;
+  const lowVol = volLiqRatio < 0.3;
+  const lpGrowing = lpBehavior && lpBehavior.behavior === 'Growing';
+  const lpDraining = lpBehavior && lpBehavior.behavior === 'Draining';
+
+  if (isHoneypot || taxSell > 20 || (lpDraining && sellHeavy && concentrated)) {
+    marketPhase = 'Farm extraction';
+    phaseColor = 'badge-red';
+    phaseSignal = 'Liquidity being pulled. Smart money exiting. High probability coordinated dump.';
+  } else if (isFresh && concentrated && highVol) {
+    marketPhase = 'Sniper-heavy launch';
+    phaseColor = 'badge-amber';
+    phaseSignal = 'Sniper wallets dominating early volume. Redistribution phase not yet complete. Wait.';
+  } else if (isYoung && highVol && !concentrated && strongBuys) {
+    marketPhase = 'Retail breakout';
+    phaseColor = 'badge-amber';
+    phaseSignal = 'Retail attention spike driving volume. Momentum play window — but exit before exhaustion.';
+  } else if (isFresh && !highVol && !concentrated && verified) {
+    marketPhase = 'Stealth accumulation';
+    phaseColor = 'badge-blue';
+    phaseSignal = 'Low noise, healthy structure, early. Pattern consistent with quiet builder accumulation before catalyst.';
+  } else if (!isFresh && lpHealthy && distributed && strongBuys && lpGrowing) {
+    marketPhase = 'Strong accumulation';
+    phaseColor = 'badge-green';
+    phaseSignal = 'Sustained buy pressure, growing liquidity, distributed holders. Strongest behavioral setup.';
+  } else if (isMature && lowVol && lpHealthy && !sellHeavy) {
+    marketPhase = 'Slow builder accumulation';
+    phaseColor = 'badge-blue';
+    phaseSignal = 'Volume suppressed but structure intact. Typical of projects building before next catalyst event.';
+  } else if (highVol && sellHeavy && !concentrated) {
+    marketPhase = 'Redistribution';
+    phaseColor = 'badge-amber';
+    phaseSignal = 'Early holders taking profit. Wait for sell pressure to normalize before entering.';
+  } else if (lpDraining && !isHoneypot) {
+    marketPhase = 'Liquidity unwinding';
+    phaseColor = 'badge-red';
+    phaseSignal = 'LP being steadily removed. Risk of thin market conditions. Avoid until LP stabilizes.';
+  } else if (lpThin && lowVol && sellHeavy) {
+    marketPhase = 'Dead liquidity';
+    phaseColor = 'badge-red';
+    phaseSignal = 'Volume dead, liquidity thin, sell pressure dominant. No catalysts visible.';
+  } else if (!isFresh && lpHealthy && !sellHeavy) {
+    marketPhase = 'Consolidation';
+    phaseColor = 'badge-blue';
+    phaseSignal = 'Price action quiet, structure holding. Waiting for next directional move.';
+  }
+
+  const mcLow = fdv * 0.85;
+  const mcHigh = fdv * 1.15;
+  const mcAggressive = fdv * 0.7;
+
+  // --- VELOCITY SIGNALS ---
+  // Compare h1 vs h24 to derive acceleration/deceleration
+  const buys1h  = parseInt(dex?.txns?.h1?.buys  || 0);
+  const sells1h = parseInt(dex?.txns?.h1?.sells || 0);
+  const buys6h  = parseInt(dex?.txns?.h6?.buys  || 0);
+  const sells6h = parseInt(dex?.txns?.h6?.sells || 0);
+  const vol1h   = parseFloat(dex?.volume?.h1  || 0);
+  const vol6h   = parseFloat(dex?.volume?.h6  || 0);
+
+  // Annualized rate: h1 × 24 vs actual h24
+  const proj24hFromH1 = buys1h * 24;
+  const proj24hFromH6 = (buys6h / 6) * 24;
+  const buyAccelRatio = buys24h > 0 ? proj24hFromH1 / buys24h : 1;
+  const volAccelRatio = vol1h > 0 && volume24h > 0 ? (vol1h * 24) / volume24h : 1;
+
+  // Velocity label
+  let velocityLabel = 'Stable';
+  let velocityColor = 'badge-gray';
+  let velocityDetail = '';
+  if (buyAccelRatio > 2.5) {
+    velocityLabel = 'Accelerating fast';
+    velocityColor = 'badge-green';
+    velocityDetail = `Buy rate ${buyAccelRatio.toFixed(1)}× above 24h average — momentum building.`;
+  } else if (buyAccelRatio > 1.4) {
+    velocityLabel = 'Accelerating';
+    velocityColor = 'badge-green';
+    velocityDetail = `Buy rate ${buyAccelRatio.toFixed(1)}× above 24h average — early momentum signal.`;
+  } else if (buyAccelRatio < 0.5) {
+    velocityLabel = 'Decelerating fast';
+    velocityColor = 'badge-red';
+    velocityDetail = `Buy rate ${buyAccelRatio.toFixed(1)}× of 24h average — activity collapsing.`;
+  } else if (buyAccelRatio < 0.75) {
+    velocityLabel = 'Decelerating';
+    velocityColor = 'badge-amber';
+    velocityDetail = `Buy rate slowing — ${buyAccelRatio.toFixed(1)}× of 24h average.`;
+  } else {
+    velocityDetail = `Buy rate tracking in line with 24h average.`;
+  }
+
+  // Volume velocity
+  let volVelocity = '';
+  if (volAccelRatio > 3)        volVelocity = `Volume surging — current hour projects ${volAccelRatio.toFixed(1)}× daily avg.`;
+  else if (volAccelRatio > 1.5) volVelocity = `Volume above trend — ${volAccelRatio.toFixed(1)}× daily average rate.`;
+  else if (volAccelRatio < 0.4) volVelocity = `Volume fading — well below 24h pace.`;
+
+  // Buy pressure velocity: h1 vs h24
+  const buyPressure1h = (buys1h + sells1h) > 0 ? buys1h / (buys1h + sells1h) : buyPressure;
+  let pressureVelocity = '';
+  const pressureDelta = buyPressure1h - buyPressure;
+  if (pressureDelta > 0.12)       pressureVelocity = `Buy pressure strengthening — up ${(pressureDelta * 100).toFixed(0)}pp in last hour.`;
+  else if (pressureDelta < -0.12) pressureVelocity = `Buy pressure weakening — down ${(Math.abs(pressureDelta) * 100).toFixed(0)}pp in last hour.`;
+
+  // State transition tracking (localStorage-based memory)
+  let previousPhase = null;
+  let phaseTransitionDays = null;
+  let transitionLabel = null;
+  try {
+    const stored = localStorage.getItem('ct_phase_' + ca);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed.phase && parsed.phase !== marketPhase) {
+        previousPhase = parsed.phase;
+        phaseTransitionDays = Math.floor((Date.now() - parsed.timestamp) / 86400000);
+        const from = parsed.phase, to = marketPhase;
+        // Meaningful transitions
+        const positive = ['Redistribution → Strong accumulation', 'Sniper-heavy launch → Stealth accumulation',
+          'Redistribution → Stealth accumulation', 'Consolidation → Strong accumulation',
+          'Slow builder accumulation → Strong accumulation'];
+        const negative = ['Strong accumulation → Redistribution', 'Consolidation → Liquidity unwinding',
+          'Redistribution → Farm extraction', 'Strong accumulation → Farm extraction'];
+        const key = from + ' → ' + to;
+        if (positive.includes(key))  transitionLabel = { text: key, type: 'positive' };
+        else if (negative.includes(key)) transitionLabel = { text: key, type: 'negative' };
+        else transitionLabel = { text: key, type: 'neutral' };
+      }
+    }
+    // Always save current phase
+    localStorage.setItem('ct_phase_' + ca, JSON.stringify({ phase: marketPhase, timestamp: Date.now() }));
+  } catch(e) {}
+
+  return {
+    score, riskLevel, narrativeStrength, archetype,
+    flags, positives,
+    buyPressure: (buyPressure * 100).toFixed(0),
+    pairAge,
+    // Normalized sub-scores (0–100 each)
+    contractScore:    Math.round(contractScore),
+    liquidityScore:   Math.round(liquidityScore),
+    holderScore:      Math.round(holderScore),
+    buyPressureScore: Math.round(buyPressureScore),
+    ageScore:         Math.round(ageScore),
+    lpBehaviorScore:  Math.round(lpBehaviorScore),
+    deployerScore:    Math.round(deployerScore),
+    // Legacy compatibility
+    socialScore: verified ? (lpLocked ? 70 : 55) : (ownershipRenounced ? 45 : 30),
+    smartMoneyScore: Math.round((deployerScore * 0.5) + (buyPressureScore * 0.3) + (lpBehaviorScore * 0.2)),
+    entryConservative: fdv ? '$' + formatNum(mcHigh) + ' MC' : 'N/A',
+    entryAggressive: fdv ? '$' + formatNum(mcAggressive) + ' MC' : 'N/A',
+    entryMomentum: fdv ? '$' + formatNum(mcLow * 1.3) + ' MC' : 'N/A',
+    isHoneypot, mintable, blacklist, verified, ownershipRenounced, lpLocked,
+    taxBuy, taxSell, top10Pct, creatorPct, holderCount,
+    buyPressureRaw: buyPressure,
+    buys24h, sells24h, buys1h, sells1h, vol1h, vol6h, pairAge,
+    deployerVerdict, deployerVerdictTag,
+    marketPhase, phaseColor, phaseSignal,
+    sustScore, sustLevel, sustColor, sustSignals, sustRisks,
+    // Velocity
+    velocityLabel, velocityColor, velocityDetail, volVelocity, pressureVelocity,
+    buyAccelRatio, volAccelRatio,
+    // State transition
+    previousPhase, phaseTransitionDays, transitionLabel,
+  };
+}
+
+function formatNum(n) {
+  if (!n || isNaN(n)) return '—';
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return n.toFixed(2);
+}
+
+function pct(n, digits=2) {
+  if (n === undefined || n === null || isNaN(n)) return '—';
+  return (parseFloat(n) >= 0 ? '+' : '') + parseFloat(n).toFixed(digits) + '%';
+}
+
+function scoreColor(s) {
+  if (s >= 70) return 'score-green';
+  if (s >= 45) return 'score-amber';
+  return 'score-red';
+}
+
+function riskColor(r) {
+  if (r === 'Low') return 'badge-green';
+  if (r === 'Medium') return 'badge-amber';
+  return 'badge-red';
+}
+
+
+function buildSparklineHtml(lpBehavior) {
+  if (!lpBehavior) return '';
+  const closes = lpBehavior.closes;
+  const min = Math.min(...closes);
+  const max = Math.max(...closes);
+  const range = max - min || 1;
+  const W = 220, H = 40, pad = 4;
+  const pts = closes.map((v, i) => {
+    const x = pad + (i / (closes.length - 1)) * (W - pad * 2);
+    const y = H - pad - ((v - min) / range) * (H - pad * 2);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+  const colorMap = { Growing: '#15803d', Stable: '#1d4ed8', Volatile: '#b45309', Draining: '#b91c1c' };
+  const lineColor = colorMap[lpBehavior.behavior] || '#6b6a67';
+  const trendStr = (lpBehavior.trend >= 0 ? '+' : '') + lpBehavior.trend.toFixed(1) + '% trend';
+  return '<div class="lp-sparkline-wrap">'
+    + '<div class="lp-sparkline-label">'
+    + '<span>LP Price Trend (7d)</span>'
+    + '<span class="lp-behavior-tag ' + lpBehavior.behaviorTag + '">' + lpBehavior.behavior + '</span>'
+    + '</div>'
+    + '<div class="lp-sparkline">'
+    + '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">'
+    + '<polyline points="' + pts + '" fill="none" stroke="' + lineColor + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '</svg>'
+    + '</div>'
+    + '<div style="display:flex;justify-content:space-between;font-family:DM Mono,monospace;font-size:10px;color:var(--text-faint);margin-top:4px;">'
+    + '<span>7d ago</span><span>' + trendStr + '</span><span>now</span>'
+    + '</div>'
+    + '</div>';
+}
+
+function renderResults(ca, dex, sec, gecko, debank, conviction, deployerIntel, lpBehavior, aiNarrative) {
+  document.getElementById('empty-state').style.display = 'none';
+  const resultsEl = document.getElementById('results');
+  resultsEl.style.display = 'block';
+
+  const token = dex?.baseToken || {};
+  const liq = parseFloat(dex?.liquidity?.usd || 0);
+  const vol24 = parseFloat(dex?.volume?.h24 || 0);
+  const price = parseFloat(dex?.priceUsd || 0);
+  const priceChange = parseFloat(dex?.priceChange?.h24 || 0);
+  const fdv = parseFloat(dex?.fdv || 0);
+  const mcap = parseFloat(dex?.marketCap || fdv || 0);
+  const pairUrl = dex?.url || `https://dexscreener.com/${currentChain}/${ca}`;
+  const chainName = CHAIN_CONFIG[currentChain].name;
+
+  // Token header
+  document.getElementById('token-header-wrap').innerHTML = `
+    <div class="token-header">
+      <div class="token-icon">${(token.symbol || '??').slice(0,2)}</div>
+      <div>
+        <div class="token-name">${token.name || 'Unknown Token'} <span style="color:var(--text-muted);font-size:16px;font-weight:500">${token.symbol || ''}</span></div>
+        <div class="token-chain-row">
+          <span class="card-badge badge-gray">${chainName}</span>
+          <span class="token-ca">${ca.slice(0,6)}...${ca.slice(-4)}</span>
+          <a href="${pairUrl}" target="_blank" style="font-size:11px;color:var(--text-faint);">DexScreener ↗</a>
+        </div>
+      </div>
+      <div class="token-price-right">
+        <div class="token-price">$${price < 0.0001 ? price.toExponential(3) : price.toFixed(price < 0.01 ? 6 : 4)}</div>
+        <div class="token-change ${priceChange >= 0 ? 'score-green' : 'score-red'}">${pct(priceChange, 2)} 24h</div>
+      </div>
+    </div>
+  `;
+
+  // AI Summary
+  // Behavioral interpretation — phase-aware, not just score-based
+  const phaseContext = {
+    'Farm extraction':          'Farm extraction patterns historically end in near-zero exits. No recovery observed without full team change.',
+    'Sniper-heavy launch':      'Sniper-dominated launches typically require 24-72h redistribution before healthy price action can form.',
+    'Retail breakout':          'Retail breakout momentum on Base historically runs 2-5x before exhaustion. Exit window is narrow.',
+    'Stealth accumulation':     'Stealth accumulation setups on Base have preceded some of the strongest builder-backed runs — TOSHI, early DEGEN, early Virtuals all showed similar quiet entry structure.',
+    'Strong accumulation':      'Sustained accumulation with growing liquidity is the strongest structural setup. Builder-backed launches with this pattern historically outperform during low-attention windows.',
+    'Slow builder accumulation':'Slow builder accumulation typically resolves with a sharp narrative catalyst. Position sizing before the event is the edge.',
+    'Redistribution':           'Redistribution phases on microcaps often last 12-48h. Entering during redistribution usually means buying someone else\'s exit.',
+    'Liquidity unwinding':      'LP removal without a price crash suggests coordinated exit. Smart money unwinding before retail notices.',
+    'Dead liquidity':           'Dead liquidity phase rarely reverses without external catalyst. Risk-reward unfavorable at current structure.',
+    'Consolidation':            'Consolidation with intact structure is the setup before the next move — up or down. Direction depends on next catalyst.',
+    'Unknown':                  'Insufficient behavioral signals to classify market phase. Manual research on deployer and holder wallet history recommended.',
+  };
+
+  const whyMatters = phaseContext[conviction.marketPhase] || '';
+
+  let summaryText = '';
+  if (conviction.archetype === 'Likely rug') {
+    summaryText = 'High-risk profile. ' + (conviction.isHoneypot ? 'Honeypot confirmed — tokens cannot be sold. ' : '') + 'Contract behavior consistent with extraction mechanics. ' + whyMatters;
+  } else if (conviction.marketPhase === 'Farm extraction') {
+    summaryText = 'Coordinated exit detected. LP removal and concentrated sell pressure suggest smart money unwinding before retail notices. ' + whyMatters;
+  } else if (conviction.marketPhase === 'Sniper-heavy launch') {
+    summaryText = 'Early-stage token in sniper-heavy phase. Buy pressure at ' + conviction.buyPressure + '%'
+      + (conviction.velocityLabel.includes('Accel') ? ' and accelerating — but distribution quality remains suspect. ' : ' — elevated volume masks actual distribution quality. ')
+      + whyMatters;
+  } else if (conviction.marketPhase === 'Strong accumulation') {
+    summaryText = 'Strongest behavioral setup detected. Liquidity growing, holders distributing, buy pressure sustained at ' + conviction.buyPressure + '%'
+      + (conviction.buyAccelRatio > 1.4 ? ', with momentum accelerating in the last hour.' : '.')
+      + ' ' + whyMatters;
+  } else if (conviction.marketPhase === 'Stealth accumulation') {
+    summaryText = 'Quiet entry structure forming. Low noise is signal here — verified contract, no concentration, builder-consistent behavior.'
+      + (conviction.velocityLabel === 'Stable' ? ' Velocity flat, consistent with pre-catalyst positioning.' : ' ' + conviction.velocityDetail)
+      + ' ' + whyMatters;
+  } else if (conviction.marketPhase === 'Redistribution') {
+    summaryText = 'Early holders rotating out. Sell pressure at ' + (100 - parseInt(conviction.buyPressure)) + '% of activity'
+      + (conviction.buyAccelRatio < 0.75 ? ', and buy rate decelerating — redistribution deepening.' : '.')
+      + ' ' + whyMatters;
+  } else if (conviction.marketPhase === 'Retail breakout') {
+    summaryText = 'Retail attention spike driving volume'
+      + (conviction.buyAccelRatio > 1.5 ? ' — buy rate ' + conviction.buyAccelRatio.toFixed(1) + '× above 24h average, momentum window is open.' : '.')
+      + ' ' + whyMatters;
+  } else if (conviction.marketPhase === 'Liquidity unwinding' || conviction.marketPhase === 'Dead liquidity') {
+    summaryText = 'Structural deterioration in progress. Phase: ' + conviction.marketPhase + '. '
+      + (conviction.volVelocity || 'Volume thinning.')
+      + ' ' + whyMatters;
+  } else if (conviction.score >= 70) {
+    summaryText = 'Strong conviction structure. ' + conviction.archetype + ' pattern — ' + (conviction.verified ? 'verified contract' : 'unverified') + ', ' + (conviction.ownershipRenounced ? 'ownership renounced' : 'active ownership') + '.'
+      + (conviction.velocityDetail ? ' ' + conviction.velocityDetail : '')
+      + ' ' + whyMatters;
+  } else if (conviction.score >= 50) {
+    summaryText = 'Moderate conviction. Phase: ' + conviction.marketPhase + '.'
+      + (conviction.flags.length > 0 ? ' Key risk: ' + conviction.flags[0].toLowerCase() + '.' : '')
+      + (conviction.pressureVelocity ? ' ' + conviction.pressureVelocity : '')
+      + ' ' + whyMatters;
+  } else {
+    summaryText = 'Low conviction. ' + conviction.marketPhase + ' phase with ' + conviction.flags.length + ' risk flags.'
+      + (conviction.velocityLabel.includes('Decel') ? ' ' + conviction.velocityDetail : '')
+      + ' ' + whyMatters;
+  }
+
+  // Append transition note if detected
+  if (conviction.transitionLabel) {
+    const t = conviction.transitionLabel;
+    const prefix = t.type === 'positive' ? ' Transition detected: ' : t.type === 'negative' ? ' ⚠ Shift detected: ' : ' Phase shift: ';
+    summaryText += prefix + t.text + (conviction.phaseTransitionDays !== null ? ' (' + conviction.phaseTransitionDays + 'd ago)' : '') + '.';
+  }
+
+  const archetypeColor = conviction.archetype === 'Likely rug' ? 'badge-red' : conviction.archetype === 'Builder-backed launch' ? 'badge-green' : conviction.archetype === 'Momentum meme' ? 'badge-amber' : 'badge-blue';
+
+  document.getElementById('ai-archetype-badge').outerHTML =
+    '<span id="ai-archetype-badge" class="card-badge ' + archetypeColor + '">' + conviction.archetype + '</span>'
+    + ' <span class="card-badge ' + conviction.phaseColor + '" style="margin-left:4px">' + conviction.marketPhase + '</span>';
+
+  // Use AI-generated narrative if available, else fallback to static logic
+  const finalNarrative = aiNarrative || summaryText;
+  document.getElementById('ai-summary-text').textContent = finalNarrative;
+
+  // If AI narrative was used, add a subtle AI indicator
+  if (aiNarrative) {
+    const summaryCard = document.getElementById('ai-summary-text');
+    summaryCard.setAttribute('data-ai-generated', 'true');
+  }
+
+  document.getElementById('entry-zones').innerHTML = `
+    <div class="entry-zone">
+      <div class="entry-zone-label">Conservative</div>
+      <div class="entry-zone-val">${conviction.entryConservative}</div>
+    </div>
+    <div class="entry-zone">
+      <div class="entry-zone-label">Aggressive</div>
+      <div class="entry-zone-val">${conviction.entryAggressive}</div>
+    </div>
+    <div class="entry-zone">
+      <div class="entry-zone-label">Momentum</div>
+      <div class="entry-zone-val">${conviction.entryMomentum}</div>
+    </div>
+  `;
+
+  // Market Phase block
+  const phaseIconMap = {
+    'Farm extraction':          { icon: '⚠', cls: 'phase-icon-red' },
+    'Sniper-heavy launch':      { icon: '⚡', cls: 'phase-icon-amber' },
+    'Retail breakout':          { icon: '📈', cls: 'phase-icon-amber' },
+    'Stealth accumulation':     { icon: '👁', cls: 'phase-icon-blue' },
+    'Strong accumulation':      { icon: '✦', cls: 'phase-icon-green' },
+    'Slow builder accumulation':{ icon: '🔧', cls: 'phase-icon-blue' },
+    'Redistribution':           { icon: '⟳', cls: 'phase-icon-amber' },
+    'Liquidity unwinding':      { icon: '↘', cls: 'phase-icon-red' },
+    'Dead liquidity':           { icon: '✗', cls: 'phase-icon-red' },
+    'Consolidation':            { icon: '◈', cls: 'phase-icon-blue' },
+    'Unknown':                  { icon: '?', cls: 'phase-icon-gray' },
+  };
+  const phaseIcon = phaseIconMap[conviction.marketPhase] || { icon: '?', cls: 'phase-icon-gray' };
+  const phaseNameColor = {
+    'badge-green': 'var(--green)',
+    'badge-amber': 'var(--amber)',
+    'badge-red':   'var(--red)',
+    'badge-blue':  'var(--blue)',
+    'badge-gray':  'var(--text-muted)',
+  }[conviction.phaseColor] || 'var(--text)';
+
+  const whyMattersFull = {
+    'Farm extraction':          'Farm extraction patterns historically end in near-zero exits. No recovery observed without full team change.',
+    'Sniper-heavy launch':      'Sniper-dominated launches typically require 24-72h redistribution before healthy price action can form.',
+    'Retail breakout':          'Retail breakout momentum on Base historically runs 2-5x before exhaustion. Exit window is narrow.',
+    'Stealth accumulation':     'Stealth accumulation setups on Base have preceded some of the strongest builder-backed runs — TOSHI, early DEGEN, early Virtuals all showed similar quiet entry structure.',
+    'Strong accumulation':      'Sustained accumulation with growing liquidity is the strongest structural setup. Builder-backed launches with this pattern historically outperform during low-attention windows.',
+    'Slow builder accumulation':'Slow builder accumulation typically resolves with a sharp narrative catalyst. Position sizing before the event is the edge.',
+    'Redistribution':           'Redistribution phases on microcaps often last 12-48h. Entering during redistribution usually means buying someone else\'s exit.',
+    'Liquidity unwinding':      'LP removal without a price crash suggests coordinated exit. Smart money unwinding before retail notices.',
+    'Dead liquidity':           'Dead liquidity phase rarely reverses without external catalyst. Risk-reward unfavorable at current structure.',
+    'Consolidation':            'Consolidation with intact structure is the setup before the next move — up or down. Direction depends on next catalyst.',
+    'Unknown':                  'Insufficient behavioral signals to classify. Manual research on deployer and holder wallet history recommended.',
+  };
+
+  document.getElementById('market-phase-section').innerHTML =
+    '<div class="phase-block">'
+    + '<div class="phase-icon ' + phaseIcon.cls + '">' + phaseIcon.icon + '</div>'
+    + '<div class="phase-content">'
+    + '<div class="phase-label">Market Phase Detected</div>'
+    + '<div class="phase-name" style="color:' + phaseNameColor + '">' + conviction.marketPhase + '</div>'
+    // State transition badge
+    + (conviction.transitionLabel ? (() => {
+        const t = conviction.transitionLabel;
+        const bg = t.type === 'positive' ? 'var(--green-bg)' : t.type === 'negative' ? 'var(--red-bg)' : 'var(--surface2)';
+        const col = t.type === 'positive' ? 'var(--green)' : t.type === 'negative' ? 'var(--red)' : 'var(--text-muted)';
+        const bdr = t.type === 'positive' ? 'var(--green-border)' : t.type === 'negative' ? 'var(--red-border)' : 'var(--border)';
+        return '<div style="margin:6px 0;display:inline-flex;align-items:center;gap:6px;font-family:DM Mono,monospace;font-size:10px;padding:3px 10px;border-radius:20px;background:' + bg + ';color:' + col + ';border:1px solid ' + bdr + '">TRANSITION: ' + t.text.toUpperCase() + (conviction.phaseTransitionDays !== null ? ' · ' + conviction.phaseTransitionDays + 'd ago' : '') + '</div>';
+      })() : '')
+    + '<div class="phase-signal">' + conviction.phaseSignal + '</div>'
+    + '<div class="phase-why">' + (whyMattersFull[conviction.marketPhase] || '') + '</div>'
+    + '</div>'
+    + '</div>'
+    // Velocity block
+    + '<div class="velocity-block">'
+    + '<div class="velocity-header">'
+    + '<span class="velocity-label-text">Momentum Velocity</span>'
+    + '<span class="card-badge ' + conviction.velocityColor + '">' + conviction.velocityLabel + '</span>'
+    + '</div>'
+    + '<div class="velocity-rows">'
+    + '<div class="velocity-row">'
+    + '<span class="velocity-key">Buy rate (1h vs 24h)</span>'
+    + '<span class="velocity-val ' + (conviction.buyAccelRatio > 1.4 ? 'vel-up' : conviction.buyAccelRatio < 0.7 ? 'vel-down' : 'vel-flat') + '">'
+    + (conviction.buyAccelRatio > 1.4 ? '↑ ' : conviction.buyAccelRatio < 0.7 ? '↓ ' : '→ ')
+    + conviction.buyAccelRatio.toFixed(2) + '×'
+    + '</span>'
+    + '</div>'
+    + (conviction.buys1h > 0 ? '<div class="velocity-row"><span class="velocity-key">Buys last hour</span><span class="velocity-val">' + conviction.buys1h + ' buys / ' + conviction.sells1h + ' sells</span></div>' : '')
+    + (conviction.volAccelRatio > 0 ? '<div class="velocity-row"><span class="velocity-key">Vol velocity (1h proj)</span><span class="velocity-val ' + (conviction.volAccelRatio > 1.5 ? 'vel-up' : conviction.volAccelRatio < 0.5 ? 'vel-down' : 'vel-flat') + '">' + (conviction.volAccelRatio > 1.5 ? '↑ ' : conviction.volAccelRatio < 0.5 ? '↓ ' : '→ ') + conviction.volAccelRatio.toFixed(2) + '× daily</span></div>' : '')
+    + '</div>'
+    + (conviction.velocityDetail ? '<div class="velocity-narrative">' + conviction.velocityDetail + (conviction.volVelocity ? ' ' + conviction.volVelocity : '') + (conviction.pressureVelocity ? ' ' + conviction.pressureVelocity : '') + '</div>' : '')
+    + '</div>';
+
+  // Overview scores
+  document.getElementById('overview-grid').innerHTML = `
+    <div class="score-card">
+      <div class="score-label">Overall Score</div>
+      <div class="score-value ${scoreColor(conviction.score)}">${conviction.score}<span style="font-size:14px;font-weight:400">/100</span></div>
+      <div class="score-sub">Conviction rating</div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">Risk Level</div>
+      <div class="score-value ${conviction.riskLevel === 'Low' ? 'score-green' : conviction.riskLevel === 'Medium' ? 'score-amber' : 'score-red'}">${conviction.riskLevel}</div>
+      <div class="score-sub">${conviction.flags.length} risk flag${conviction.flags.length !== 1 ? 's' : ''}</div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">Liquidity</div>
+      <div class="score-value">$${formatNum(liq)}</div>
+      <div class="score-sub">Vol: $${formatNum(vol24)} 24h</div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">FDV / MCap</div>
+      <div class="score-value">$${formatNum(fdv || mcap)}</div>
+      <div class="score-sub">Pair age: ${conviction.pairAge}d</div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">Sustainability</div>
+      <div class="score-value ${conviction.sustColor}">${conviction.sustScore}<span style="font-size:14px;font-weight:400">/100</span></div>
+      <div class="score-sub">${conviction.sustLevel}</div>
+    </div>
+  `;
+
+  // Sections grid: Contract + Market
+  document.getElementById('sections-grid').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Contract Intelligence</span>
+        <span class="card-badge ${conviction.verified ? 'badge-green' : 'badge-red'}">${conviction.verified ? 'Verified' : 'Unverified'}</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Source verified</span>
+        <span class="metric-val">${conviction.verified ? '✓ Yes' : '✗ No'}</span>
+        <span class="metric-dot ${conviction.verified ? 'dot-green' : 'dot-red'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Honeypot</span>
+        <span class="metric-val">${conviction.isHoneypot ? '✗ YES' : '✓ Clean'}</span>
+        <span class="metric-dot ${conviction.isHoneypot ? 'dot-red' : 'dot-green'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Mintable</span>
+        <span class="metric-val">${conviction.mintable ? '✗ Yes' : '✓ No'}</span>
+        <span class="metric-dot ${conviction.mintable ? 'dot-amber' : 'dot-green'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Blacklist fn</span>
+        <span class="metric-val">${conviction.blacklist ? '✗ Yes' : '✓ No'}</span>
+        <span class="metric-dot ${conviction.blacklist ? 'dot-amber' : 'dot-green'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Ownership</span>
+        <span class="metric-val">${conviction.ownershipRenounced ? '✓ Renounced' : '⚠ Active'}</span>
+        <span class="metric-dot ${conviction.ownershipRenounced ? 'dot-green' : 'dot-amber'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">LP Lock</span>
+        <span class="metric-val">${conviction.lpLocked ? '✓ Locked' : '⚠ Unlocked'}</span>
+        <span class="metric-dot ${conviction.lpLocked ? 'dot-green' : 'dot-amber'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Buy / Sell tax</span>
+        <span class="metric-val">${conviction.taxBuy.toFixed(1)}% / ${conviction.taxSell.toFixed(1)}%</span>
+        <span class="metric-dot ${conviction.taxBuy > 5 || conviction.taxSell > 5 ? 'dot-amber' : 'dot-green'}"></span>
+      </div>
+      ${deployerIntel ? `
+      <div class="deployer-intel-wrap">
+        <div class="deployer-intel-title">Deployer Intelligence</div>
+        <div class="deployer-verdict ${conviction.deployerVerdictTag}">${conviction.deployerVerdict}</div>
+        <div class="metric-row" style="border-top:1px solid var(--border);margin-top:4px">
+          <span class="metric-key">Wallet age</span>
+          <span class="metric-val">${deployerIntel.walletAgeDays !== null ? deployerIntel.walletAgeDays + ' days' : '—'}</span>
+          <span class="metric-dot ${deployerIntel.walletAgeDays > 180 ? 'dot-green' : deployerIntel.walletAgeDays > 30 ? 'dot-amber' : 'dot-red'}"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">Total txs</span>
+          <span class="metric-val">${deployerIntel.txCount ? deployerIntel.txCount.toLocaleString() : '—'}</span>
+          <span class="metric-dot ${deployerIntel.txCount > 100 ? 'dot-green' : deployerIntel.txCount > 20 ? 'dot-amber' : 'dot-red'}"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">ETH balance</span>
+          <span class="metric-val">${deployerIntel.walletBalance > 0 ? deployerIntel.walletBalance.toFixed(4) + ' ETH' : '0 ETH'}</span>
+          <span class="metric-dot dot-gray"></span>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:var(--text-faint);">
+          <a href="${CHAIN_CONFIG[currentChain].blockscout}/address/${deployerIntel.address}" target="_blank" style="color:var(--text-faint)">View deployer ↗</a>
+        </div>
+      </div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Liquidity Structure</span>
+        <span class="card-badge ${liq > 100000 ? 'badge-green' : liq > 30000 ? 'badge-amber' : 'badge-red'}">${liq > 100000 ? 'Healthy' : liq > 30000 ? 'Moderate' : 'Thin'}</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Liquidity USD</span>
+        <span class="metric-val">$${formatNum(liq)}</span>
+        <span class="metric-dot ${liq > 100000 ? 'dot-green' : liq > 30000 ? 'dot-amber' : 'dot-red'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Volume 24h</span>
+        <span class="metric-val">$${formatNum(vol24)}</span>
+        <span class="metric-dot dot-gray"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Vol / Liq ratio</span>
+        <span class="metric-val">${liq > 0 ? (vol24/liq).toFixed(2) + 'x' : '—'}</span>
+        <span class="metric-dot ${liq > 0 && vol24/liq > 3 ? 'dot-amber' : 'dot-green'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Buys / Sells 24h</span>
+        <span class="metric-val">${conviction.buys24h} / ${conviction.sells24h}</span>
+        <span class="metric-dot ${conviction.buyPressureRaw > 0.55 ? 'dot-green' : conviction.buyPressureRaw < 0.4 ? 'dot-red' : 'dot-amber'}"></span>
+      </div>
+      ${conviction.buys1h > 0 ? `<div class="metric-row">
+        <span class="metric-key">Buys / Sells 1h</span>
+        <span class="metric-val" style="color:${conviction.buys1h > conviction.sells1h ? 'var(--green)' : 'var(--red)'}">${conviction.buys1h} / ${conviction.sells1h}</span>
+        <span class="metric-dot ${conviction.buys1h > conviction.sells1h ? 'dot-green' : 'dot-red'}"></span>
+      </div>` : ''}
+      <div class="metric-row">
+        <span class="metric-key">Buy pressure</span>
+        <span class="metric-val">${conviction.buyPressure}% <span style="font-size:10px;color:${conviction.buyAccelRatio > 1.4 ? 'var(--green)' : conviction.buyAccelRatio < 0.7 ? 'var(--red)' : 'var(--text-faint)'}">${conviction.buyAccelRatio > 1.4 ? '↑ accel' : conviction.buyAccelRatio < 0.7 ? '↓ decl' : '→ stable'}</span></span>
+        <span class="metric-dot ${parseFloat(conviction.buyPressure) > 55 ? 'dot-green' : 'dot-amber'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Price change 24h</span>
+        <span class="metric-val ${priceChange >= 0 ? 'score-green' : 'score-red'}">${pct(priceChange)}</span>
+        <span class="metric-dot ${priceChange >= 0 ? 'dot-green' : 'dot-red'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Pair created</span>
+        <span class="metric-val">${conviction.pairAge} days ago</span>
+        <span class="metric-dot dot-gray"></span>
+      </div>
+      ${buildSparklineHtml(lpBehavior)}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Holder Distribution</span>
+        <span class="card-badge ${conviction.top10Pct < 35 ? 'badge-green' : conviction.top10Pct < 55 ? 'badge-amber' : 'badge-red'}">${conviction.top10Pct < 35 ? 'Distributed' : conviction.top10Pct < 55 ? 'Moderate' : 'Concentrated'}</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Total holders</span>
+        <span class="metric-val">${conviction.holderCount ? conviction.holderCount.toLocaleString() : '—'}</span>
+        <span class="metric-dot dot-gray"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Top 10 holders</span>
+        <span class="metric-val">${conviction.top10Pct.toFixed(1)}% supply</span>
+        <span class="metric-dot ${conviction.top10Pct < 35 ? 'dot-green' : conviction.top10Pct < 55 ? 'dot-amber' : 'dot-red'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Creator holds</span>
+        <span class="metric-val">${conviction.creatorPct.toFixed(1)}%</span>
+        <span class="metric-dot ${conviction.creatorPct < 5 ? 'dot-green' : conviction.creatorPct < 15 ? 'dot-amber' : 'dot-red'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Distribution</span>
+        <div style="flex:1; margin: 0 8px;">
+          <div style="height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:${100 - conviction.top10Pct}%;background:var(--green);border-radius:3px;"></div>
+          </div>
+        </div>
+        <span class="metric-val">${(100 - conviction.top10Pct).toFixed(0)}% retail</span>
+      </div>
+      ${sec.lp_holder ? `
+      <div class="metric-row">
+        <span class="metric-key">LP holders</span>
+        <span class="metric-val">${sec.lp_holder?.length || '—'}</span>
+        <span class="metric-dot dot-gray"></span>
+      </div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Social & Narrative Layer</span>
+        <span class="card-badge badge-blue">Base Ecosystem</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Narrative strength</span>
+        <span class="metric-val">${conviction.narrativeStrength}</span>
+        <span class="metric-dot ${conviction.narrativeStrength === 'Strong' ? 'dot-green' : conviction.narrativeStrength === 'Moderate' ? 'dot-amber' : 'dot-red'}"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">Archetype match</span>
+        <span class="metric-val" style="font-size:11px">${conviction.archetype}</span>
+        <span class="metric-dot dot-gray"></span>
+      </div>
+      ${gecko.description ? `
+      <div class="metric-row">
+        <span class="metric-key">Project desc</span>
+        <span class="metric-val" style="font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${gecko.description || '—'}</span>
+        <span class="metric-dot dot-gray"></span>
+      </div>` : ''}
+      ${gecko.websites && gecko.websites.length ? `
+      <div class="metric-row">
+        <span class="metric-key">Website</span>
+        <span class="metric-val"><a href="${gecko.websites[0]}" target="_blank" style="font-size:11px">View ↗</a></span>
+        <span class="metric-dot dot-green"></span>
+      </div>` : ''}
+      <div class="metric-row">
+        <span class="metric-key">Farcaster signal</span>
+        <span class="metric-val">Check manually</span>
+        <span class="metric-dot dot-gray"></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-key">GitHub activity</span>
+        <span class="metric-val">Check manually</span>
+        <span class="metric-dot dot-gray"></span>
+      </div>
+      <div style="margin-top:8px;">
+        <a href="https://warpcast.com/~/search/recent?q=${encodeURIComponent(token.symbol || ca)}" target="_blank" style="font-size:11px;color:var(--purple);margin-right:12px;">Farcaster ↗</a>
+        <a href="https://dexscreener.com/${currentChain}/${ca}" target="_blank" style="font-size:11px;color:var(--blue);margin-right:12px;">DexScreener ↗</a>
+        <a href="${CHAIN_CONFIG[currentChain].blockscout}/address/${ca}" target="_blank" style="font-size:11px;color:var(--text-muted);">Explorer ↗</a>
+      </div>
+    </div>
+  `;
+
+  // --- SUSTAINABILITY BREAKDOWN + WHY NOW ---
+  const whyNowMap = {
+    'Farm extraction':           'Exit immediately if holding. LP removal + coordinated selling is accelerating — this phase rarely reverses without full team change.',
+    'Sniper-heavy launch':       'Not your entry window. Sniper wallets are still setting up exits. Wait 24-72h for redistribution to complete before assessing real holder structure.',
+    'Retail breakout':           'Momentum window is open but narrow. Volume-driven moves on Base exhaust faster than perceived — size accordingly and set a hard exit.',
+    'Stealth accumulation':      'This is the edge. Low noise before a narrative catalyst is exactly where conviction is built — not after the breakout.',
+    'Strong accumulation':       'Highest-conviction entry setup currently visible. LP growing + distribution improving + buy pressure sustained = structural tailwind.',
+    'Slow builder accumulation': 'Pre-catalyst positioning window. Sizing in before the event is the alpha — chasing after costs 2-5× more for less upside.',
+    'Redistribution':            'Someone is exiting into your buy. Let redistribution complete — the next entry window opens when sell pressure normalizes and holders stabilize.',
+    'Liquidity unwinding':       'LP removal in progress. Any entry here is catching a falling knife — wait for LP to stabilize before re-assessing.',
+    'Dead liquidity':            'No structural reason to be here. Skip unless you have direct knowledge of an incoming external catalyst.',
+    'Consolidation':             'Structure intact, direction unclear. A small position with a tight stop is the only rational move — don\'t front-run a direction that isn\'t confirmed.',
+    'Unknown':                   'Behavioral signals insufficient for conviction. Check deployer history and holder wallet age manually before any entry.',
+  };
+  const whyNow = whyNowMap[conviction.marketPhase] || '';
+
+  // Build ring SVG for sustainability
+  const sustPct = conviction.sustScore;
+  const radius = 28;
+  const circ = 2 * Math.PI * radius;
+  const dashOffset = circ * (1 - sustPct / 100);
+  const ringColor = sustPct >= 70 ? 'var(--green)' : sustPct >= 50 ? 'var(--amber)' : 'var(--red)';
+
+  const sustSignalHtml = conviction.sustSignals.slice(0, 4).map(s =>
+    '<div class="sust-bar-row"><span class="sust-signal-dot" style="background:var(--green)"></span><span class="sust-bar-label">' + s + '</span></div>'
+  ).join('');
+  const sustRiskHtml = conviction.sustRisks.slice(0, 3).map(r =>
+    '<div class="sust-bar-row"><span class="sust-signal-dot" style="background:var(--red)"></span><span class="sust-bar-label">' + r + '</span></div>'
+  ).join('');
+
+  document.getElementById('sustainability-section').innerHTML =
+    '<div class="card" style="margin-bottom:16px">'
+    + '<div class="card-header">'
+    + '<span class="card-title">Sustainability Score</span>'
+    + '<span class="card-badge ' + (sustPct >= 70 ? 'badge-green' : sustPct >= 50 ? 'badge-amber' : 'badge-red') + '">' + conviction.sustLevel + '</span>'
+    + '</div>'
+    + '<div class="sust-card-inner">'
+    + '<div class="sust-ring">'
+    + '<svg width="72" height="72" viewBox="0 0 72 72">'
+    + '<circle cx="36" cy="36" r="' + radius + '" fill="none" stroke="var(--surface2)" stroke-width="6"/>'
+    + '<circle cx="36" cy="36" r="' + radius + '" fill="none" stroke="' + ringColor + '" stroke-width="6"'
+    + ' stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + dashOffset.toFixed(1) + '"'
+    + ' stroke-linecap="round"/>'
+    + '</svg>'
+    + '<div class="sust-ring-label" style="color:' + ringColor + '">' + sustPct + '<div class="sust-ring-sub">/ 100</div></div>'
+    + '</div>'
+    + '<div class="sust-signals-col">'
+    + (sustSignalHtml ? '<div class="sust-signals-title">Positive signals</div>' + sustSignalHtml : '')
+    + (sustRiskHtml ? '<div class="sust-signals-title" style="margin-top:8px">Risk signals</div>' + sustRiskHtml : '')
+    + '</div>'
+    + '</div>'
+    + '<div class="why-now-box">'
+    + '<div class="why-now-label">Why Now?</div>'
+    + '<div class="why-now-text">' + whyNow + '</div>'
+    + '</div>'
+    + '</div>';
+
+  // Conviction score bars (smart money section)
+  document.getElementById('smart-money-section').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Conviction Score Breakdown</span>
+        <span class="card-badge ${riskColor(conviction.riskLevel)}">${conviction.riskLevel} Risk</span>
+      </div>
+      <div class="score-bar-wrap">
+        ${[
+          ['Contract Safety', conviction.contractScore],
+          ['Liquidity Health', conviction.liquidityScore],
+          ['Holder Quality', conviction.holderScore],
+          ['Buy Pressure', conviction.buyPressureScore],
+          ['Pair Survival', conviction.ageScore],
+          ['LP Behavior (7d)', conviction.lpBehaviorScore],
+          ['Deployer Trust', conviction.deployerScore],
+        ].map(([label, val]) => `
+          <div class="score-bar-row">
+            <span class="score-bar-label">${label}</span>
+            <div class="score-bar-track">
+              <div class="score-bar-fill" style="width:${val}%"></div>
+            </div>
+            <span class="score-bar-num">${val}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div style="padding-top:16px;border-top:1px solid var(--border);margin-top:12px;">
+        <div style="font-family:DM Mono,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);margin-bottom:8px;">Positives detected</div>
+        <div class="pill-row">
+          ${conviction.positives.length ? conviction.positives.map(p => `<span class="pill" style="border-color:var(--green-border);color:var(--green);background:var(--green-bg)">✓ ${p}</span>`).join('') : '<span style="font-size:12px;color:var(--text-faint)">None detected</span>'}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Archetype + Warnings
+  let warningsHtml = `
+    <div class="archetype-box">
+      <div class="archetype-label">Archetype detection</div>
+      <div class="archetype-name">${conviction.archetype}</div>
+      <div class="archetype-desc">
+        ${archetypeDescription(conviction.archetype)}
+      </div>
+    </div>
+  `;
+
+  conviction.flags.forEach(f => {
+    const isHigh = f.toLowerCase().includes('honeypot') || f.toLowerCase().includes('rug');
+    warningsHtml += `
+      <div class="${isHigh ? 'danger-box' : 'warning-box'}">
+        <span class="warning-icon">${isHigh ? '✗' : '⚠'}</span>
+        <span>${f}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById('warnings-section').innerHTML = `
+    <div class="card" style="margin-bottom:2rem">
+      <div class="card-header">
+        <span class="card-title">Risk Flags & Archetype</span>
+        <span class="card-badge ${conviction.flags.length === 0 ? 'badge-green' : conviction.flags.length <= 2 ? 'badge-amber' : 'badge-red'}">${conviction.flags.length} flag${conviction.flags.length !== 1 ? 's' : ''}</span>
+      </div>
+      ${warningsHtml}
+      ${conviction.flags.length === 0 ? '<div class="success-box"><span class="warning-icon">✓</span><span>No risk flags detected. Contract passed all security checks.</span></div>' : ''}
+    </div>
+  `;
+}
+
+function archetypeDescription(archetype) {
+  const map = {
+    'Builder-backed launch': 'Verified contract, renounced ownership, locked LP. Pattern consistent with legitimate ecosystem launches like early Aerodrome or Virtuals. Higher probability of sustained growth.',
+    'Momentum meme': 'High volume relative to liquidity, early-stage. Pure price action play. High risk, high reward. No structural backing — exit discipline critical.',
+    'Organic accumulation': 'Healthy liquidity, distributed holders, no major red flags. Possible early accumulation by smart wallets. Monitor for narrative catalyst.',
+    'Likely rug': 'Multiple critical risk flags. Contract behavior consistent with rug pull mechanics. Do not enter.',
+    'Unknown': 'Insufficient data to classify. Run deeper analysis on deployer wallet and holder distribution.',
+  };
+  return map[archetype] || 'Pattern not recognized. Manual research required.';
+}
+
+// Enter key support
+document.getElementById('ca-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') analyze();
+});
+</script>
+</body>
+</html>
